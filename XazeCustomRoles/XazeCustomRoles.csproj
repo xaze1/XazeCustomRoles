@@ -38,6 +38,10 @@
             <HintPath>$(ScpSlDir)\SCPSL_Data\Managed\Mirror.dll</HintPath>
         </Reference>
 
+        <Reference Include="RueI">
+          <HintPath>..\..\..\source\repos\xaze1\XazeDebugger\XazeDebugger\bin\Release\net48\RueI.dll</HintPath>
+        </Reference>
+
         <Reference Include="UnityEngine">
             <HintPath>$(ScpSlDir)\SCPSL_Data\Managed\UnityEngine.dll</HintPath>
         </Reference>
