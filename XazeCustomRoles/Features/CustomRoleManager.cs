@@ -7,7 +7,9 @@
 
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using InventorySystem;
+using InventorySystem.Items;
 using LabApi.Features.Wrappers;
 using PlayerRoles;
 using UnityEngine;
@@ -54,14 +56,14 @@ namespace XazeCustomRoles.Features
             }
         }
 
-        public static void SetRole<T>(Player plr, RoleChangeReason reason, RoleSpawnFlags spawnFlags) where T : CustomRoleBase => SetRole(typeof(T), plr, reason, spawnFlags);
-        public static void SetRole(Type roleType, Player plr, RoleChangeReason reason, RoleSpawnFlags spawnFlags)
+        public static T SetRole<T>(Player plr, RoleChangeReason reason, RoleSpawnFlags spawnFlags) where T : CustomRoleBase => (T)SetRole(typeof(T), plr, reason, spawnFlags);
+        public static CustomRoleBase SetRole(Type roleType, Player plr, RoleChangeReason reason, RoleSpawnFlags spawnFlags)
         {
             if (!typeof(CustomRoleBase).IsAssignableFrom(roleType))
                 throw new ArgumentException(nameof(roleType) + " must be of type CustomRoleBase");
             
             if (!TryGet(plr.ReferenceHub, out var manager))
-                return;
+                return null;
 
             if (manager._anySet)
             {
@@ -71,9 +73,10 @@ namespace XazeCustomRoles.Features
             }
 
             CustomRoleBase roleInstance = (CustomRoleBase)Activator.CreateInstance(roleType);
-            plr.SetRole(roleInstance.Role, reason, RoleSpawnFlags.UseSpawnpoint);
             manager.CurrentRole = roleInstance;
+            plr.SetRole(roleInstance.Role, reason, RoleSpawnFlags.UseSpawnpoint);
             roleInstance.Init(plr, plr.RoleBase);
+            roleInstance._isInit = true;
 
             if (spawnFlags.HasFlag(RoleSpawnFlags.AssignInventory))
             {
@@ -87,22 +90,25 @@ namespace XazeCustomRoles.Features
                 roleInstance.GiveCustomItems();
             }
 
-            if (!spawnFlags.HasFlag(RoleSpawnFlags.UseSpawnpoint) || roleInstance.Spawnpoint == null ||
-                !roleInstance.Spawnpoint.TryGetSpawnpoint(out Vector3 spawnPos, out float spawnRot)) return;
+            if (!spawnFlags.HasFlag(RoleSpawnFlags.UseSpawnpoint) || 
+                roleInstance.Spawnpoint == null || 
+                !roleInstance.Spawnpoint.TryGetSpawnpoint(out Vector3 spawnPos, out float spawnRot)) 
+                return roleInstance;
             
             plr.Position = spawnPos;
             plr.LookRotation = new Vector2(0, spawnRot);
+            return roleInstance;
         }
 
-        public static void SetRole(Type roleType, ReferenceHub hub, RoleChangeReason reason, RoleSpawnFlags spawnFlags) => SetRole(roleType, Player.Get(hub), reason, spawnFlags);
-        public static void SetRole<T>(ReferenceHub hub, RoleChangeReason reason, RoleSpawnFlags spawnFlags) where T : CustomRoleBase => SetRole(typeof(T), Player.Get(hub), reason, spawnFlags);
+        public static CustomRoleBase SetRole(Type roleType, ReferenceHub hub, RoleChangeReason reason, RoleSpawnFlags spawnFlags) => SetRole(roleType, Player.Get(hub), reason, spawnFlags);
+        public static T SetRole<T>(ReferenceHub hub, RoleChangeReason reason, RoleSpawnFlags spawnFlags) where T : CustomRoleBase => (T)SetRole(typeof(T), Player.Get(hub), reason, spawnFlags);
 
         public static void DisableRole(Player plr)
         {
             if (!TryGet(plr, out var manager))
                 return;
 
-            if (!manager._anySet)
+            if (!manager._anySet || !manager._curRole!._isInit)
                 return;
 
             manager.CurrentRole!.DisableRole();
@@ -187,19 +193,33 @@ namespace XazeCustomRoles.Features
             ActiveManagers.Remove(Hub.netId);
         }
 
-        public static bool IsCustomRole(Player plr) => IsCustomRole(plr.ReferenceHub);
-        public static bool IsCustomRole(ReferenceHub hub)
+        public static bool TryGetRole(ReferenceHub hub, out CustomRoleBase role) => TryGetRole(Player.Get(hub), out role);
+        public static bool TryGetRole(Player plr, out CustomRoleBase role)
         {
-            return ActiveManagers.TryGetValue(hub.netId, out var manager) && manager._anySet;
+            role = null;
+            if (!TryGet(plr, out var manager) || !manager._anySet)
+                return false;
+            role = manager._curRole;
+            return role != null;
         }
 
-        public static CustomRoleManager Get(Player plr) => Get(plr.ReferenceHub);
+        public static bool IsCustomRole(Player plr) => TryGetRole(plr, out _);
+        public static bool IsCustomRole(ReferenceHub hub) => TryGetRole(hub, out _);
+
+        public static CustomRoleManager Get(Player plr)
+            => ActiveManagers.GetValueSafe(plr.NetworkId);
+
         public static CustomRoleManager Get(ReferenceHub hub)
-        {
-            return ActiveManagers[hub.netId];
-        }
+            => ActiveManagers.GetValueSafe(hub.netId);
 
-        public static bool TryGet(Player plr, out CustomRoleManager manager) => TryGet(plr.ReferenceHub, out manager);
+        public static bool TryGet(Player plr, out CustomRoleManager manager)
+        {
+            manager = null;
+            if (plr is not { IsDestroyed: false })
+                return false;
+            return ActiveManagers.TryGetValue(plr.NetworkId, out manager);
+        }
+        
         public static bool TryGet(ReferenceHub hub, out CustomRoleManager manager)
         {
             return ActiveManagers.TryGetValue(hub.netId, out manager);

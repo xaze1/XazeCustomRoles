@@ -8,7 +8,7 @@
 using HarmonyLib;
 using LabApi.Features.Wrappers;
 using PlayerRoles;
-using PlayerRoles.PlayableScps.HumanTracker;
+using PlayerRoles.PlayableScps.Trackers;
 using XazeCustomRoles.Features;
 using XazeCustomRoles.Features.Teams;
 

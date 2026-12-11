@@ -21,9 +21,17 @@
         <Reference Include="Assembly-CSharp" Publicize="true">
             <HintPath>$(ScpSlDir)\SCPSL_Data\Managed\Assembly-CSharp.dll</HintPath>
         </Reference>
-
-        <Reference Include="Assembly-CSharp-firstpass">
-            <HintPath>$(ScpSlDir)\SCPSL_Data\Managed\Assembly-CSharp-firstpass.dll</HintPath>
+        
+        <Reference Include="Northwood.Centrals" Publicize="true">
+            <HintPath>$(ScpSlDir)\SCPSL_Data\Managed\Northwood.Centrals.dll</HintPath>
+        </Reference>
+        
+        <Reference Include="Northwood.SCPSL" Publicize="true">
+            <HintPath>$(ScpSlDir)\SCPSL_Data\Managed\Northwood.SCPSL.dll</HintPath>
+        </Reference>
+        
+        <Reference Include="DigitalDust">
+            <HintPath>$(ScpSlDir)\SCPSL_Data\Managed\DigitalDust.dll</HintPath>
         </Reference>
 
         <Reference Include="CommandSystem.Core">
@@ -36,10 +44,6 @@
 
         <Reference Include="Mirror">
             <HintPath>$(ScpSlDir)\SCPSL_Data\Managed\Mirror.dll</HintPath>
-        </Reference>
-
-        <Reference Include="RueI">
-          <HintPath>..\..\..\source\repos\xaze1\XazeDebugger\XazeDebugger\bin\Release\net48\RueI.dll</HintPath>
         </Reference>
 
         <Reference Include="UnityEngine">
@@ -56,6 +60,10 @@
 
         <Reference Include="Pooling">
             <HintPath>$(ScpSlDir)\SCPSL_Data\Managed\Pooling.dll</HintPath>
+        </Reference>
+
+        <Reference Include="UnityEngine.PhysicsModule">
+          <HintPath>..\..\..\source\repos\xaze1\XazeDebugger\XazeDebugger\bin\Release\net48\UnityEngine.PhysicsModule.dll</HintPath>
         </Reference>
 
         <Reference Include="XazeAPI">

@@ -46,6 +46,8 @@ namespace XazeCustomRoles.Features
         public abstract InventoryRoleInfo StartingInventory { get; }
         public abstract ISpawnpointHandler? Spawnpoint { get; }
 
+        internal bool _isInit;
+
         // Player
         public ReferenceHub LastOwner => BaseRole._lastOwner;
         public Player? Owner => Player.Get(LastOwner);
@@ -83,9 +85,8 @@ namespace XazeCustomRoles.Features
             Owner?.SendBroadcast(spawn.SpawnBroadcast, spawn.BroadcastDuration, Broadcast.BroadcastFlags.Normal, spawn.ClearPrevious);
         }
 
-        public virtual bool OnDying(PlayerDyingEventArgs args)
+        public virtual void OnDying(PlayerDyingEventArgs args)
         {
-            return true;
         }
     }
 }
